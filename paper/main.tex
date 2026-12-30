@@ -1,0 +1,276 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[margin=0.72in,columnsep=0.26in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!65!black,urlcolor=blue!60!black]{hyperref}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{tealc}{HTML}{1E7B85}
+\definecolor{slate}{HTML}{475569}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\scri}{\mathscr{I}}
+
+\title{\vspace{-1.2em}\textbf{\color{navy}PenroseLean: A Machine-Checked Formalization and Cross-Pillar Synthesis of Roger Penrose's Mathematical Physics Programme in Lean 4}}
+
+\author{
+  PenroseLean Contributors\\
+  \small\href{https://github.com/kitdev-ai/penrose-lean}{\texttt{https://github.com/kitdev-ai/penrose-lean}}
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present \texttt{PenroseLean}, a unified Lean~4 (\texttt{v4.36.0}) library built on \texttt{mathlib4} and \texttt{Physlib} that formalizes core mathematical theorems, sharp physical obstructions, and cross-pillar unifications spanning all five pillars of Roger Penrose's mathematical physics programme: (1)~conformal spacetime geometry and Conformal Cyclic Cosmology (CCC), (2)~spacetime singularities, Raychaudhuri/Quantum Focusing, and black hole horizon area, (3)~Diósi--Penrose gravitational objective reduction (DP-OR), collapse heating, and the Two-Realities ontology, (4)~Gödel--Penrose metamathematics and Schurger's leaky accumulator, and (5)~flat twistor space, the Klein correspondence, and the $\Lambda$-deformed infinity-twistor Poisson algebra. The library comprises \textbf{21 Lean files}, \textbf{7,870 lines of code}, and \textbf{306 authored theorems and lemmas} (\textbf{684} kernel-verified constants in \texttt{PenroseLean.*}) with \textbf{zero \texttt{sorry}}, \textbf{zero custom axioms}, and \textbf{zero \texttt{native\_decide}}; a kernel-level \texttt{Lean.collectAxioms} audit confirms that every constant depends strictly on Lean's three standard foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}. Beyond digitizing known proofs, formalization surfaces six sharp mathematical-physics results, including a three-tier de~Sitter Dirac mass/phase decay obstruction sharpening Meissner--Penrose (\texttt{arXiv:2503.24263}), a Kleinecke--Shirokov finite-dimensional obstruction separating canonical Weyl-algebra kinetic heating from finite-dimensional passive heating, an exact boundary separating 2-party EPR past-light-cone consistency from 3-party GHZ and 2-party Hardy/Myrvold breakdown, and a machine-checked $\Lambda$-Triality Unification Theorem showing that $\Lambda>0$ is the unique real regime combining spacelike $\scri^+$ (CCC) with a rank-4 non-degenerate symplectic infinity twistor (Palatial Googly) while separating Penrose (1965) from Hawking--Penrose (1970).
+\end{abstract}
+
+\section{Introduction and Architecture}
+\label{sec:intro}
+
+Formal verification in mathematical physics has progressed rapidly with \texttt{mathlib4} and \texttt{Physlib} \cite{ToobySmith2024HepLean}. While individual components of relativity, quantum information, and logic have begun entering proof assistants, Roger Penrose's six-decade research programme offers a uniquely rich stress test for formalization: its five pillars---conformal geometry and CCC \cite{Penrose2010,MeissnerPenrose2025}, singularity theorems and black hole mechanics \cite{Penrose1965,HawkingPenrose1970,Hawking1971}, gravitational state reduction and quantum reality \cite{Penrose1996,Penrose2014,Penrose2022Gao,Penrose2026JPCS}, Gödelian anti-mechanism \cite{Penrose1989,Penrose1994}, and twistor theory \cite{Penrose1967,Penrose1976,Penrose2015Palatial}---interlock tightly across geometric, algebraic, analytic, and logical boundaries.
+
+In \texttt{PenroseLean}, we formalize the core theorems and obstructions of all five pillars inside a single compiling Lean~4.36.0 codebase and construct a synthesis module, \lean{PenroseLean.CrossPillarInsights}, that proves four machine-checked cross-pillar theorems directly inside the Lean kernel. Rather than treating formalization as passive transcription, insisting on kernel-checked proofs forced hidden regularity, signature, dimension, and quantifier assumptions into the open, surfacing six sharp mathematical-physics refinements:
+\begin{enumerate}
+  \item \textbf{Three-Tier de~Sitter Dirac CCC Obstruction (\S\ref{sec:dirac}):} Sharpening Meissner--Penrose \cite{MeissnerPenrose2025}, universal $\Upsilon$-cancellation uniquely forces conformal weight $w=-1$ and $\hat{m}=\Omega^{-1}m$. At de~Sitter $\scri^+$, constant rest mass $m>0$ diverges in both effective mass and phase, separating into three exact decay regimes: critical $c/|\ln(-\eta)|$ (phase diverges), intermediate $c/|\ln(-\eta)|^{1+\delta}$ (finite phase while $\hat{m}\to+\infty$), and strict vanishing $\hat{m}\to 0$ iff $m(\eta) = o(e^{-Ht})$.
+  \item \textbf{Past-Light-Cone Two-Realities Boundary (\S\ref{sec:quantum}):} Penrose's single-ray past-light-cone retrocausal ontology is globally consistent and strictly no-signaling for 2-party EPR singlets, but breaks down strictly for 3-party GHZ states (purity $\frac{1}{2}<1$) and 2-party Hardy states (Myrvold's relativistic no-go \cite{Myrvold2002}), forcing an upgrade to a joint multi-flash ontology \cite{Tumulka2006}.
+  \item \textbf{Kleinecke--Shirokov vs.\ Weyl Heating Separation (\S\ref{sec:quantum}):} Formalizing Hermitian Lindblad kinetic collapse heating uncovers an exact finite-dimensional obstruction ($\mathrm{Tr}(G^2)=0$), forcing the canonical commutator witness onto the infinite-dimensional Weyl algebra \lean{Module.End $\mathbb{C}$ (Polynomial $\mathbb{C}$)} while finite-dimensional systems obey an exact pairwise spectral heating law strictly positive on a 3-site cyclic kinetic ring.
+  \item \textbf{$\Lambda$-Triality Unification (\S\ref{sec:triality}):} Across both $(+,-,-,-)$ and $(-,+,+,+)$ signatures, $\mathrm{sgn}(\Lambda)$ simultaneously governs the causal character of $\scri^+$, the rank and Poisson center collapse of $I_{\alpha\beta}(\Lambda)$, and the 3-witness logical independence of Penrose (1965) from Hawking--Penrose (1970).
+  \item \textbf{Equivalence-Principle $t^3$ Sign-Locking \& Factor-of-2 Reconciliation (\S\ref{sec:quantum}):} Flipping $g\mapsto -g$ in Penrose's (2014) exact 1D Schrödinger gauge transformation flips only $-mgxt$ while keeping $-\frac{1}{6}mg^2 t^3$ strictly negative; separately, Penrose's $\frac{1}{4\pi G}$ and Diósi's $\frac{1}{8\pi G}$ self-energy conventions are reconciled by an exact factor of $2$ across four representations.
+  \item \textbf{Gödel--Lindström vs.\ Carlson S5 Boundary (\S\ref{sec:logic}):} Separating the 4-tier soundness chain \lean{Sound} $\subsetneq$ \lean{$\omega$Consistent} $\subsetneq$ \lean{$\Sigma_1$Sound} $\subsetneq$ \lean{Consistent} isolates explicit-index (\emph{de re}) impossibility \cite{Lindstrom2001} from Carlson's S5 \emph{de dicto} consistency \cite{Carlson2000}, paired in \lean{penrose\_programme\_unified\_summary} with Frauchiger--Renner \cite{FrauchigerRenner2018} and its macroscopic DP-OR escape.
+\end{enumerate}
+
+Table~\ref{tab:modules} gives the complete module map, exact line counts, and authored theorem/lemma counts verified on commit \texttt{7ef0d92d}.
+
+\begin{table*}[t]
+\centering
+\caption{Complete verified module map of \texttt{PenroseLean} (Lean~4.36.0 + \texttt{Physlib} + \texttt{mathlib4}; 21 files, 7,870 LOC, 241 \texttt{theorem} + 65 \texttt{lemma} = 306 authored declarations, 684 kernel-verified constants, 0 \texttt{sorry}, 0 custom axioms, 0 \texttt{native\_decide}).}
+\label{tab:modules}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+\textbf{Module} & \textbf{Pillar} & \textbf{Lines} & \textbf{Thm} & \textbf{Lem} & \textbf{Key Formalized Results} \\
+\midrule
+\lean{PenroseLean.lean} (+3 pillar umbrellas) & Root & 85 & 0 & 0 & Unified root \& pillar re-export umbrellas \\
+\lean{Conformal/NullConeRigidity.lean} & 1 & 391 & 7 & 7 & 9/10 null-cone rigidity, \texttt{Physlib} bridge, 4D Maxwell iff $n=4$ \\
+\lean{Conformal/WeylAndCCC.lean} & 1 & 549 & 14 & 2 & Trace-free Weyl, Friedrich scaling, $\mathrm{sgn}(\Lambda)$ $\scri^+$, Tod crossover \\
+\lean{Conformal/DiracZigZagScaling.lean} & 1 & 626 & 15 & 5 & $\Upsilon$-cancellation iff $w=-1$, zig-zag scaling, 3 dS thresholds \\
+\lean{Twistor/TwistorSpace.lean} & 5 & 389 & 16 & 3 & $\mathbb{T}=\mathbb{C}^2\times\mathbb{C}^2$, $SU(2,2)$ $(2,2)$ form, $\mathbb{PN}$, Klein quadric \\
+\lean{Twistor/InfinityTwistorGoogly.lean} & 5 & 574 & 27 & 7 & $I_{\alpha\beta}(\Lambda)$, $\det=(\Lambda/6)^2$, Jacobi, center collapse, $\mathcal{O}(2)$, $w_{1+\infty}$ \\
+\lean{Singularities/RaychaudhuriAndQFC.lean} & 2 & 332 & 13 & 0 & Null/timelike Riccati blow-up, \lean{FocusingLaw}, QFC counterexample \\
+\lean{Singularities/Penrose1965VsHP1970.lean} & 2 & 469 & 15 & 8 & Penrose (1965) contradiction, 3-witness independence vs.\ HP (1970) \\
+\lean{Singularities/BlackHoleArea.lean} & 2 & 365 & 7 & 10 & Christodoulou $M_{\mathrm{irr}}$, Hawking $1-1/\sqrt{2}$ bound, Kerr--Newman \\
+\lean{Godel/PenroseSoundnessHierarchy.lean} & 4 & 479 & 15 & 4 & Stage I diagonalization, HBL/Löb/GII, 4-tier chain, Lindström/Carlson \\
+\lean{Godel/SchurgerAccumulator.lean} & 4 & 379 & 5 & 12 & Zero-drift leaky accumulator unconditional zero mean, ramp bounds \\
+\lean{QuantumReality/DiosiPenroseSelfEnergy.lean} & 3 & 445 & 26 & 0 & $E_G$ \& $\tau_{\mathrm{DP}}$ (4 forms), factor-of-2 reconciliation, Planck identity \\
+\lean{QuantumReality/EquivalencePrinciplePhase.lean} & 3 & 365 & 15 & 0 & 1D Schrödinger PDE equivalence, $t^3$ sign-locking, 2-branch divergence \\
+\lean{QuantumReality/MarkovianHeatingNoGo.lean} & 3 & 681 & 17 & 1 & Double commutator, Weyl heating, Kleinecke--Shirokov, 3-site ring \\
+\lean{QuantumReality/TwoRealitiesAndEPR.lean} & 3 & 463 & 18 & 0 & No-ascertainment ($d\ge 2$), Einstein confirmation, EPR PLC consistency \\
+\lean{QuantumReality/GHZHardyObstruction.lean} & 3 & 385 & 12 & 2 & GHZ mixedness/contextuality, Hardy/Myrvold no-go vs.\ joint-flash \\
+\lean{QuantumReality/FrauchigerRennerOR.lean} & 3 & 382 & 8 & 2 & 4-agent FR table ($P(\text{ok},\text{ok})=1/12$), DP-OR escape \& open regime \\
+\lean{CrossPillarInsights.lean} & All 5 & 511 & 11 & 2 & 4 cross-pillar unification theorems + dual-signature bridges \\
+\midrule
+\textbf{Total (21 Lean files)} & \textbf{All 5} & \textbf{7,870} & \textbf{241} & \textbf{65} & \textbf{306 authored decls / 684 kernel constants; 0 sorry, 0 custom axioms} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{$\Lambda$-Triality Unification: CCC, Twistors, and Singularities}
+\label{sec:triality}
+
+\subsection{Conformal Rigidity and the Klein Bridge}
+In \lean{NullConeRigidity.lean}, we first establish an explicit verified isomorphism (\lean{minkowskiForm\_eq\_physlib}) showing that our $(+,-,-,-)$ bilinear form \lean{minkowskiForm} coincides identically with \lean{Physlib.Relativity.MinkowskiMatrix.minkowskiMatrix}. We prove Penrose's ``9 of 10 metric components'' theorem (\lean{nullCone\_determines\_metric\_up\_to\_conformal\_factor}): any symmetric bilinear form $g$ on $\mathbb{R}^4$ sharing the Minkowski null cone and satisfying $g(e_0,e_0)>0$ equals $\lambda\,\eta$ for a unique $\lambda>0$, and vacuum Maxwell's Lagrangian density $\sqrt{|\det g|}\,g^{ac}g^{bd}F_{ab}F_{cd}$ is conformally invariant if and only if $n=4$ (\lean{maxwell\_conformal\_invariance\_iff\_dim\_four}).
+
+In \lean{TwistorSpace.lean}, we formalize flat twistor space $\mathbb{T}=\mathbb{C}^2\times\mathbb{C}^2$ with its $SU(2,2)$-invariant Hermitian form $\Sigma$ of exact signature $(2,2)$ (\lean{twistorForm\_signature\_two\_two}), real-slice null-twistor characterization ($\mathbb{PN}$ iff Hermitian $x^{AA'}$, \lean{real\_slice\_iff\_null\_line}), and the Klein--Plücker quadric pairing $\varepsilon_{\alpha\beta\gamma\delta} X_x^{\alpha\beta} X_y^{\gamma\delta} = -4\det(x-y)$ (\lean{klein\_quadric\_linePlucker\_eq\_det}). Combining Pillars~1 and~5 yields our second cross-pillar theorem:
+
+\begin{theorem}[Twistor--Conformal Rigidity, \lean{twistor\_intersection\_determines\_conformal\_metric}]
+For any symmetric bilinear form $g$ on $\mathbb{R}^4$ with $g(e_0,e_0)>0$, the following are pairwise equivalent:
+\begin{enumerate}
+  \item $g(v,v)=0 \iff \exists Z\neq 0,\; \mathrm{IsNullTwistor}(Z)\wedge \mathrm{IsIncident}(0,Z)\wedge \mathrm{IsIncident}(x(v),Z)$ (real null-twistor line intersection $L_0\cap L_v\neq\emptyset$ in $\mathbb{PN}$);
+  \item $g(v,v)=0 \iff \varepsilon_{\alpha\beta\gamma\delta}X_{x(v)}^{\alpha\beta}X_0^{\gamma\delta}=0$ (Plücker--Klein quadric incidence);
+  \item $g(v,v)=0 \iff \det(\mathrm{vecToSpinorMatrix}\,v)=0$;
+  \item $\exists!\,\lambda>0,\; \forall u,v,\; g(u,v)=\lambda\,\eta(u,v)$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Weyl Scaling, Infinity Twistor, and 1965 vs.\ 1970}
+In \lean{WeylAndCCC.lean}, we formalize the trace-free algebraic Weyl decomposition in dimension $n\ge 3$ (\lean{weyl\_trace\_free}), Friedrich's ``two scalings of gravity'' \cite{Friedrich1986} showing conformal weight $0$ for $C^a{}_{bcd}$ (\lean{weyl\_conformal\_weight\_zero}), weight $+2$ for $C_{abcd}$, and weight $-1$ for the Friedrich rescaled Weyl tensor $d^a{}_{bcd}=\Omega^{-1}C^a{}_{bcd}$ (\lean{friedrichRescaledWeyl\_weight\_neg\_one}), and Tod's reciprocal CCC crossover $\hat{\Omega}\check{\Omega}=-1$ \cite{Tod2015} (\lean{tod\_reciprocal\_metric\_matching}, \lean{flrw\_radiation\_lambda\_crossover\_duality}). Auditing both signatures $(+,-,-,-)$ ($\hat{R}=-4\Lambda$, $|\nabla\Omega|^2=+\Lambda/3$) and $(-,+,+,+)$ ($\hat{R}=+4\Lambda$, $|\nabla\Omega|^2=-\Lambda/3$) proves in \lean{scri\_causal\_trichotomy} that in \emph{both} conventions $\scri^+$ is spacelike iff $\Lambda>0$, null iff $\Lambda=0$, and timelike iff $\Lambda<0$.
+
+In \lean{InfinityTwistorGoogly.lean}, we construct the $\Lambda$-deformed infinity twistor $I_{\alpha\beta}(\Lambda)$ and dual $I^{\alpha\beta}(\Lambda)$, proving $I_{\alpha\gamma}I^{\beta\gamma}=\frac{\Lambda}{6}\delta_\alpha^\beta$, $\det I_{\alpha\beta}(\Lambda)=(\Lambda/6)^2$ (\lean{det\_I\_down}), and the Poisson bracket $\{f,g\}_\Lambda = I^{\alpha\beta}(\Lambda)\partial_\alpha f\,\partial_\beta g$ on $\mathbb{C}[Z^0,Z^1,Z^2,Z^3]$ satisfying skew-symmetry, Leibniz, and the Jacobi identity (\lean{twistorPoisson\_jacobi}). Beyond matrix invertibility, formalization isolates the exact algebraic mechanism of the Googly dichotomy \cite{Penrose2015Palatial}: at $\Lambda=0$, every polynomial in $\pi_{A'}$ is a Casimir (\lean{pi\_is\_nontrivial\_casimir\_at\_zero}), whereas for any $\Lambda\neq 0$, the Poisson center collapses completely to $\mathbb{C}$ (\lean{isPoissonCasimir\_ne\_zero\_iff}) while preserving exact $\mathcal{O}(2)$ graviton Lie closure (\lean{twistorPoisson\_O2\_closed}) and an affine-linear $\Lambda\to 0$ contraction onto the flat fiberwise $w_{1+\infty}$ bracket \cite{AdamoMasonSharma2022} (\lean{twistorPoisson\_coeff\_contraction}).
+
+In Pillar~2, \lean{RaychaudhuriAndQFC.lean} proves null ($c=\frac{1}{2}$) and timelike ($c=\frac{1}{3}$) Riccati finite-affine blow-up (\lean{null\_raychaudhuri\_blowup}, \lean{timelike\_raychaudhuri\_blowup}) inside a unified \lean{FocusingLaw} interface that also instantiates the Quantum Focusing Conjecture ($c=0$, \cite{Bousso2016QFC}). Embedding both reveals an explicit smooth counterexample ($\Theta(\lambda)\equiv -1$, \lean{qfc\_pure\_monotonicity\_no\_blowup}) showing pure QFC monotonicity $\Theta'\le 0$ with $\Theta_0<0$ never forces finite-affine blow-up without an entropy floor $S_{\mathrm{gen}}\ge S_{\min}$ (formalized as \lean{qfc\_entropy\_floor\_affine\_bound} after Wall \cite{Wall2013}). \lean{BlackHoleArea.lean} formalizes Christodoulou's irreducible mass identity \cite{Christodoulou1970}, Penrose-process extraction \cite{PenroseFloyd1971}, Hawking's area monotonicity and $1-1/\sqrt{2}\approx 29.29\%$ equal-mass merger radiation bound \cite{Hawking1971,LVK2025Area} (\lean{hawking\_merger\_equal\_mass\_bound}), and Kerr--Newman Penrose-inequality saturation iff Schwarzschild.
+
+Most strikingly, \lean{Penrose1965VsHP1970.lean} formalizes both the global topological contradiction of Penrose (1965) \cite{Penrose1965} (\lean{penrose1965\_topological\_contradiction}) and the strict 3-witness logical independence of Penrose (1965) and Hawking--Penrose (1970) \cite{HawkingPenrose1970} (\lean{penrose1965\_HP1970\_strictly\_independent}):
+(i)~\lean{deSitterRiem $\Lambda$} ($\Lambda>0$) satisfies NCC while strictly violating SEC (\lean{deSitterRic\_satisfiesSEC\_iff}: SEC $\iff \Lambda\le 0$);
+(ii)~even at $\Lambda=0$, an explicit non-flat vacuum Petrov type~N pp-wave (\lean{ppWaveRiem}, $\mathrm{Ric}=0$, $\mathrm{Riem}\neq 0$) satisfies \emph{both} NCC and SEC while strictly violating the 1970 Generic Condition (\lean{penrose1965\_not\_implied\_by\_HP1970\_via\_generic});
+(iii)~a compact radiation-fluid witness satisfies Hawking--Penrose (1970) while failing Penrose (1965)'s non-compact Cauchy hypothesis (\lean{HP1970\_not\_implied\_by\_penrose1965}).
+
+\subsection{The $\Lambda$-Triality Unification Theorem}
+Bridging the $(+,-,-,-)$ and $(-,+,+,+)$ conventions via \lean{minkowskiInner\_eq\_neg\_minkowskiForm} and \lean{deSitter\_ricciScalar\_mostlyPlus} ($\hat{R}=+4\Lambda$) yields our flagship geometric synthesis (illustrated in Fig.~\ref{fig:triality}):
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_lambda_triality.pdf}
+  \caption{The $\Lambda$-Triality Unification Theorem (\lean{lambda\_triality\_unification} and \lean{lambda\_gt\_zero\_unique\_ccc\_palatial\_regime}), unifying conformal infinity $\scri^+$ (Pillar~1), the infinity twistor $I_{\alpha\beta}(\Lambda)$ and its Poisson center (Pillar~5), and Penrose (1965) vs.\ Hawking--Penrose (1970) singularity witnesses (Pillar~2) across $\Lambda<0$, $\Lambda=0$, and $\Lambda>0$.}
+  \label{fig:triality}
+\end{figure*}
+
+\begin{theorem}[$\Lambda$-Triality Unification, \lean{lambda\_triality\_unification} \& \lean{lambda\_gt\_zero\_unique\_ccc\_palatial\_regime}]
+For any $\Lambda\in\mathbb{R}$ and either Lorentzian signature, under the conformal $\scri^+$ boundary identity:
+\begin{itemize}
+  \item \textbf{$\Lambda>0$ (CCC + Palatial + 1965-not-1970):} $\scri^+$ is spacelike; $I_{\alpha\beta}(\Lambda)$ is rank-4 invertible symplectic with Poisson center collapsed to $\mathbb{C}$; vacuum \lean{deSitterRiem $\Lambda$} satisfies NCC while strictly violating SEC, separating Penrose (1965) from Hawking--Penrose (1970). Moreover, $\Lambda>0$ is the \emph{unique} real regime where $\scri^+$ is spacelike \emph{and} $I_{\alpha\beta}(\Lambda)$ is non-degenerate.
+  \item \textbf{$\Lambda=0$ (Flat / Pre-1998 Googly / $w_{1+\infty}$):} $\scri^+$ is null; $I_{\alpha\beta}(0)$ is rank-2 degenerate ($I_{\alpha\gamma}I^{\gamma\beta}=0$) with non-constant $\pi_{A'}$ Casimirs (\lean{X 2}); vacuum satisfies NCC and SEC, while vacuum pp-waves separate 1965 from 1970 via Generic failure.
+  \item \textbf{$\Lambda<0$ (AdS / Witten String \cite{Witten2004}):} $\scri^+$ is timelike; $I_{\alpha\beta}(\Lambda)$ remains rank-4 non-degenerate with center $\mathbb{C}$; vacuum satisfies both NCC and SEC.
+\end{itemize}
+\end{theorem}
+
+\section{Three-Tier de~Sitter Dirac CCC Obstruction}
+\label{sec:dirac}
+
+In CCC, Penrose and Meissner \cite{MeissnerPenrose2025} argue that massive Dirac fermions effectively ``scale out'' near future conformal infinity $\scri^+$. Formalizing the coupled 2-spinor zig-zag Weyl--Dirac equations \cite{PenroseRindler1984}
+\begin{equation}
+  \nabla_{AA'}\alpha^A = \frac{im}{\sqrt{2}}\beta_{A'}, \qquad \nabla^{AA'}\beta_{A'} = \frac{im}{\sqrt{2}}\alpha^A
+\end{equation}
+under conformal rescaling $\hat{g}_{ab}=\Omega^2 g_{ab}$ with spinor weight $w$ ($\hat{\alpha}_A = \Omega^w\alpha_A$) in \lean{DiracZigZagScaling.lean} proves first that universal cancellation of the connection-shift 1-form $\Upsilon_{AA'}=\Omega^{-1}\nabla_{AA'}\Omega$ holds \emph{if and only if} $w=-1$ (\lean{upsilon\_weight\_characterization}), yielding exact covariant rescaling (\lean{zigzag\_dirac\_conformal\_rescaling}) with effective conformal mass
+\begin{equation}
+  \hat{m} = \Omega^{-1} m.
+\end{equation}
+
+This single algebraic law produces a sharp asymmetry between the Big Bang and de~Sitter future infinity $\scri^+$:
+\begin{itemize}
+  \item \textbf{Big Bang ($a\to 0^+$):} Taking $\Omega_{\mathrm{BB}} = a^{-1}\to+\infty$ yields $\hat{m} = m a \to 0$ (\lean{bigBang\_conformalMass\_tendsto\_zero})---genuine geometric mass vanishing.
+  \item \textbf{de~Sitter $\scri^+$ ($\eta\to 0^-$, $a(\eta)=-1/(H\eta)$):} Here $\Omega(\eta)=-H\eta\to 0^+$, so constant rest mass $m>0$ forces \emph{both} diverging conformal mass $\hat{m}(\eta)=m/(-H\eta)\to+\infty$ and diverging accumulated phase $\Delta\Phi(\varepsilon)=\int_{-\eta_0}^{-\varepsilon}\hat{m}(\eta)\,d\eta = \frac{m}{H}\ln(\eta_0/\varepsilon)\to+\infty$.
+\end{itemize}
+
+Using Mathlib's \lean{MeasureTheory.intervalIntegral} and \lean{Filter.Tendsto}, Lean isolates three sharp decay thresholds as $\eta\to 0^-$ (plotted in Fig.~\ref{fig:dirac}):
+
+\begin{theorem}[Three-Tier de~Sitter Dirac Obstruction, \lean{DiracZigZagScaling.lean}]
+Let $H>0$, $c>0$, $\delta>0$, and $\eta_0>0$. As $\eta\to 0^-$ ($\varepsilon\to 0^+$):
+\begin{enumerate}
+  \item \textbf{Tier~0 \& Tier~1 (Diverging Mass and Phase):} For constant $m>0$ and even critical logarithmic decay $m(\eta)=c/|\ln(-\eta)|$, the exact phase integrals diverge: $\Delta\Phi_{\mathrm{const}}(\varepsilon)=\frac{m}{H}\ln(\eta_0/\varepsilon)\to+\infty$ and $\Delta\Phi_{\log}(\varepsilon)=\frac{c}{H}(\ln\ln(1/\varepsilon)-\ln\ln(1/\eta_0))\to+\infty$ (\lean{threshold1\_log\_decay\_phase\_diverges}).
+  \item \textbf{Tier~2 (Intermediate Finite-Phase / Diverging-Mass Regime):} For $m(\eta)=c/|\ln(-\eta)|^{1+\delta}$, the accumulated phase converges to the finite limit $\frac{c}{H\delta}(\ln(1/\eta_0))^{-\delta}$ (\lean{threshold2\_superlog\_decay\_phase\_converges}), \emph{yet} the effective conformal mass still diverges: $\hat{m}(\eta)\to+\infty$ (\lean{threshold2\_superlog\_conformalMass\_still\_diverges}).
+  \item \textbf{Tier~3 (Strict Mass Vanishing):} For any $m:\mathbb{R}\to\mathbb{R}$, $\hat{m}(\eta)\to 0$ as $\eta\to 0^-$ \emph{if and only if} $m(\eta)/(-\eta)\to 0$ (\lean{threshold3\_strict\_vanishing\_iff\_faster\_than\_omega}), equivalently decay strictly faster than $e^{-Ht}$ in cosmic time (\lean{threshold3\_cosmic\_time\_form}).
+\end{enumerate}
+\end{theorem}
+
+Thus pure conformal rescaling of the standard Dirac equation cannot eliminate constant fermion masses at $\scri^+$ without an additional mass-decay, projection, or non-standard boundary mechanism.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_ccc_dirac_thresholds.pdf}
+  \caption{Three-tier de~Sitter Dirac conformal mass $\hat{m}(\eta)=m(\eta)/(-H\eta)$ and accumulated phase $\Delta\Phi(\varepsilon)=\int_{-\eta_0}^{-\varepsilon}\hat{m}(\eta)\,d\eta$ as $\eta\to 0^-$ ($H=1$, $\eta_0=e^{-2}$), machine-checked in \lean{DiracZigZagScaling.lean}. Tier~2 ($c/|\ln(-\eta)|^{1+\delta}$) reveals an intermediate regime with finite total phase yet diverging effective mass; strict vanishing $\hat{m}\to 0$ holds iff $m(\eta)=o(e^{-Ht})$.}
+  \label{fig:dirac}
+\end{figure*}
+
+\section{Objective Reduction, Heating No-Go, and Two Realities}
+\label{sec:quantum}
+
+\subsection{Diósi--Penrose Self-Energy and $t^3$ Sign-Locking}
+In \lean{DiosiPenroseSelfEnergy.lean}, we formalize the gravitational self-energy $E_G$ and collapse timescale $\tau_{\mathrm{DP}}=\hbar/E_G$ \cite{Diosi1987,Diosi1989,Penrose1996} across four representations (Fourier, discrete lattice, continuum field, and uniform spheres of radius $R$ and separation $d$). Across all four, Penrose's $\frac{1}{4\pi G}$ and Diósi's $\frac{1}{8\pi G}$ conventions satisfy the exact identity $E_G^{\mathrm{Penrose}} = 2 E_G^{\mathrm{Di\acute{o}si}}$ (\lean{E\_G\_fourier\_penrose\_eq\_two\_mul\_diosi}, \lean{tauDP\_convention\_factor\_two}), culminating in the exact Planck-scale identity $\tau_{\mathrm{DP}}(m_P, \ell_P)=t_P$ (\lean{tauDP\_planck\_eq\_planckTime}).
+
+In \lean{EquivalencePrinciplePhase.lean}, we formalize Penrose's (2014) equivalence-principle argument \cite{Penrose2014}: the unitary gauge factor $\exp(i\Phi(x,t)/\hbar)$ with $\Phi(x,t) = -mgxt - \frac{1}{6}mg^2 t^3$ maps solutions of the free-fall 1D Schrödinger PDE $i\hbar\partial_t\psi_F = -\frac{\hbar^2}{2m}\partial_X^2\psi_F$ ($X=x-\frac{1}{2}gt^2$) identically to solutions of the lab-frame gravitational Schrödinger PDE $i\hbar\partial_t\psi_G = (-\frac{\hbar^2}{2m}\partial_x^2 + mgx)\psi_G$ (\lean{lab\_schrodinger\_iff\_free\_fall}). Formalizing the sign dual revealed an exact structural asymmetry (\lean{eqPrinciplePhase\_neg\_g}): flipping $g\mapsto -g$ flips the linear term $\mp mgxt$ while keeping the cubic term $-\frac{1}{6}mg^2 t^3$ \emph{identically negative} (sourced by $+(\partial_x\Phi)^2/(2m)$). Consequently, superposing any two distinct accelerations with $g_1^2\neq g_2^2$ generates an irremovable non-stationary cubic relative phase (\lean{deltaPhase\_not\_separable\_stationary}).
+
+\subsection{Kleinecke--Shirokov Obstruction and Collapse Heating}
+Underground radiation searches at Gran Sasso \cite{Donadi2021}, MAJORANA \cite{MAJORANA2022}, and XENONnT \cite{XENONnT2026} place severe bounds on spontaneous heating in Markovian gravitational collapse models. In \lean{MarkovianHeatingNoGo.lean}, we formalize the Hermitian Lindblad dissipator $\mathcal{D}_L(\rho) = -\frac{1}{2}[L,[L,\rho]]$ ($L=L^\dagger$) and prove the exact double-commutator energy-rate identity (\lean{energyRate\_eq\_sum\_double\_comm}):
+\begin{equation}
+  \frac{d\langle H\rangle}{dt} = \sum_k \gamma_k\,\mathrm{Tr}\!\left(-\frac{1}{2}[L_k,[L_k,H]]\,\rho\right).
+\end{equation}
+For kinetic $H=\frac{1}{2m}P^2$ and $[P,L]=-i\hbar G$ with $[G,L]=0$, we prove $-\frac{1}{2}[L,[L,H]] = \frac{\hbar^2}{2m}G^2$ (\lean{double\_comm\_kinetic\_eq}). Remarkably, attempting to instantiate this canonical identity on finite-dimensional matrices surfaced an exact Kleinecke--Shirokov obstruction (\lean{finite\_dim\_canonical\_obstruction}): no nonzero Hermitian matrix $G\in M_n(\mathbb{C})$ can satisfy $[P,L]=-i\hbar G$ and $[G,L]=0$, because $\mathrm{Tr}(G^2) = \frac{i}{\hbar}\mathrm{Tr}(G[P,L]) = \frac{i}{\hbar}\mathrm{Tr}([L,G]P)=0$ forces $G=0$.
+
+We therefore separate the heating theorem cleanly into two machine-checked halves:
+\begin{enumerate}
+  \item \textbf{Infinite-dimensional canonical witness (\lean{weyl\_algebra\_nonvacuous\_witness}):} Over the Weyl algebra \lean{Module.End $\mathbb{C}$ (Polynomial $\mathbb{C}$)} with $P=-i\hbar\frac{d}{dx}$ and $L=X$, $G=I\neq 0$ satisfies all canonical hypotheses and yields strictly positive kinetic heating.
+  \item \textbf{Finite-dimensional universal passive heating (\lean{passive\_state\_heating\_pos} \& \lean{ring3\_spatial\_collapse\_heating\_strict\_pos}):} In the energy eigenbasis,
+  \begin{equation}
+    \frac{d\langle H\rangle}{dt} = \frac{\gamma}{2}\sum_{i,j}(E_j-E_i)(p_i-p_j)|L_{ij}|^2 \ge 0
+  \end{equation}
+  for every passive state ($E_i<E_j \implies p_j\le p_i$), with strict positivity $d\langle H\rangle/dt > 0$ on every ground and finite-temperature Gibbs state of a 3-site cyclic kinetic ring for any non-constant spatial collapse operator $L=\mathrm{diag}(f)$.
+\end{enumerate}
+
+\subsection{Two Realities: EPR-2 vs.\ GHZ-3 and Hardy-2/Myrvold}
+In \lean{TwoRealitiesAndEPR.lean}, we formalize Penrose's distinction between Classical Reality and Quantum Reality \cite{Penrose2022Gao,Penrose2026JPCS}: no universal single-copy measurement can ascertain an unknown pure state for $d\ge 2$ (\lean{no\_universal\_single\_copy\_ascertainment\_of\_two\_le}), whereas Einstein's projective confirmation $P_\psi|\psi\rangle=|\psi\rangle$ succeeds with unit probability and zero disturbance (\lean{einstein\_confirmation\_theorem}). On the 2-qubit EPR singlet $|\Psi^-\rangle$, Penrose's past-light-cone single-ray backward propagation from spacelike OR events $M_A,M_B$ yields pure rank-1 rays (purity~$1$), reproduces exact Lorentz-order-invariant Born probabilities $\frac{1}{4}(1-ab\,\hat{n}_A\cdot\hat{n}_B)$, and satisfies strict no-signaling (\lean{epr\_past\_light\_cone\_retrocausal\_consistency}, \lean{epr\_strict\_no\_signaling}).
+
+However, \lean{GHZHardyObstruction.lean} proves that single-ray past-light-cone ontology hits a sharp mathematical wall immediately beyond EPR-2:
+\begin{itemize}
+  \item \textbf{3-party GHZ:} Conditional on Alice's outcome, the reduced single-qubit states on $B$ and $C$ are maximally mixed $\rho_B=\rho_C=\frac{1}{2}I_2$ (purity $\frac{1}{2}<1$), ruling out any single-qubit pure ray (\lean{ghz\_cond\_no\_single\_qubit\_pure\_ray}), alongside the algebraic $(X,Y)$ GHZ contextuality contradiction (\lean{ghz\_no\_deterministic\_single\_wing\_assignment}).
+  \item \textbf{2-party Hardy / Myrvold \cite{Hardy1992,Myrvold2002}:} Even for two particles in Hardy's non-maximally entangled state $|\psi_H\rangle$, the four Hardy probabilities (\lean{hardy\_four\_conditions}) make any frame-independent single-wing past-light-cone assignment inconsistent across boosted hyperplanes (\lean{myrvold\_lorentz\_invariant\_single\_wing\_nogo : LorentzSingleWingHardyModel $\to$ False}), whereas upgrading to a joint multi-flash / two-time state restores consistency (\lean{joint\_flash\_hardy\_consistent}, cf.\ \cite{Tumulka2006}).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_two_realities_boundary.pdf}
+  \caption{(a)~Causal boundary of Penrose's Two-Realities past-light-cone ontology: consistent on 2-party EPR singlets (\lean{TwoRealitiesAndEPR.lean}), strictly obstructed on 3-party GHZ and 2-party Hardy/Myrvold states (\lean{GHZHardyObstruction.lean}), forcing a joint multi-flash upgrade. (b)~The CCC--OR Thermodynamic Trilemma (\lean{ccc\_collapse\_thermodynamic\_trilemma}) linking Markovian heating, single-ray PLC breakdown, and de~Sitter $\scri^+$ Dirac divergence.}
+  \label{fig:trilemma}
+\end{figure*}
+
+Combining Pillars~1 and~3 yields our third cross-pillar theorem (Fig.~\ref{fig:trilemma}b):
+\begin{theorem}[CCC--OR Thermodynamic Trilemma, \lean{ccc\_collapse\_thermodynamic\_trilemma}]
+Any consistent completion of Penrose's CCC + Gravitational OR programme is jointly constrained by: (i)~strict heating $d\langle H\rangle/dt > 0$ of passive/Gibbs states under Hermitian Markovian spatial collapse (obstructing cold vacuum approach to $\scri^+$), (ii)~strict breakdown of single-ray past-light-cone ontology on GHZ-3 and Hardy-2 states (requiring joint-flash/two-time states), and (iii)~the three-tier de~Sitter $\scri^+$ Dirac mass/phase divergence (requiring $m(\eta)=o(e^{-Ht})$ for $\hat{m}\to 0$).
+\end{theorem}
+
+\section{Metamathematics, Wigner's Friend, and Schurger Neurophysics}
+\label{sec:logic}
+
+\subsection{Gödel--Penrose Soundness Hierarchy and Quantifier Boundary}
+In \lean{PenroseSoundnessHierarchy.lean}, we formalize Penrose's \emph{Shadows of the Mind} \cite{Penrose1994} Stage~I diagonalization directly over \lean{Nat.Partrec.Code} (\lean{penrose\_stage1\_diagonal}), abstract Hilbert--Bernays--Löb provability systems (\lean{loeb}, \lean{godel\_second\_incompleteness}), and the exact four-tier soundness hierarchy
+\begin{equation}
+  \mathrm{Sound} \subsetneq \omega\text{-}\mathrm{Consistent} \subsetneq \Sigma_1\text{-}\mathrm{Sound} \subsetneq \mathrm{Consistent}
+\end{equation}
+with explicit countermodel arithmetic theories proving every inclusion strict (\lean{soundness\_hierarchy\_chain}, \lean{consistent\_not\_implies\_sigma1Sound}, \lean{sigma1Sound\_not\_implies\_omegaConsistent}, \lean{omegaConsistent\_not\_implies\_sound})---machine-checking the exact \emph{Shadows} \S3.2 distinction between $\omega$-consistency and $\Sigma_1$-soundness.
+
+Formalizing epistemic provability isolates the precise quantifier boundary of Penrose's Stage~II argument: explicit-index (\emph{de re}) mechanistic self-knowledge $\exists e_0,\, K(\mathrm{Sound}(e_0))\wedge K(\mathrm{Equiv}(e_0))$ yields \lean{False} (\lean{penrose\_lindstrom\_no\_de\_re\_index}, following Lindström \cite{Lindstrom2001}), whereas shifting the existential inside the knowledge modality---Carlson's \emph{de dicto} $K(\exists e,\, \mathrm{Sound}(e)\wedge \mathrm{Equiv}(e))$ \cite{Carlson2000}---is formally consistent inside a full S5 Kripke model satisfying T, K, and~4 (\lean{carlson\_existential\_escape\_consistent}).
+
+\subsection{Frauchiger--Renner, DP-OR Escape, and Unified Summary}
+In \lean{FrauchigerRennerOR.lean}, we verify the exact 4-agent Frauchiger--Renner \cite{FrauchigerRenner2018} quantum probability table ($P(\text{ok},\text{ok})=\frac{1}{12}$, \lean{fr\_quantum\_probabilities}) and prove $(Q)\wedge(S)\wedge(C)\to\mathtt{False}$ (\lean{frauchiger\_renner\_contradiction}). Parametrizing by the DP-OR threshold $E_G t_{\mathrm{exp}}\ge \hbar$ yields an exact regime split: in the macroscopic regime ($E_G t_{\mathrm{exp}}\ge\hbar$), DP-OR blocks universal lab unitarity $(Q)$ with an explicit consistent model of $(S)\wedge(C)$ (\lean{dp\_or\_macroscopic\_escape}), while in the mesoscopic regime ($E_G t_{\mathrm{exp}}<\hbar$), DP-OR does not fire and the paradox remains open (\lean{dp\_or\_mesoscopic\_open\_regime}). Our fourth cross-pillar theorem, \lean{penrose\_programme\_unified\_summary}, pairs both impossibility arguments directly with their exact formal escape clauses inside a single kernel-checked theorem.
+
+\subsection{Schurger Leaky Accumulator Back-Averaging Ramp}
+Finally, addressing Penrose's discussion of Benjamin Libet's readiness potential and Aaron Schurger's stochastic accumulator model \cite{Schurger2012}, \lean{SchurgerAccumulator.lean} proves formally that a zero-drift leaky random walk has identically zero unconditional mean (\lean{unconditional\_mean\_zero}), yet conditioning on threshold crossing $\{\tau=T\}$ produces a strictly positive pre-threshold back-averaged ramp bound (\lean{schurger\_multistep\_back\_averaging\_ramp}, witnessed explicitly on 3-step leaky and 5-step multi-path trajectories), showing that readiness-potential ramps arise purely from threshold-locked stochastic selection without early unconscious commitment or retrocausality.
+
+\section{Trust Audit, Interoperability, and Scope}
+\label{sec:audit}
+
+\textbf{Kernel-Level Verification.} Compiling \texttt{lake build PenroseLean} succeeds with zero errors across 7,289 Lake jobs. Running a Lean metaprogram invoking \lean{Lean.collectAxioms} over all \textbf{684} theorem constants in the \lean{PenroseLean.*} namespace confirms \textbf{0} uses of \lean{sorryAx}, \textbf{0} custom axioms, and \textbf{0} uses of \lean{native\_decide}: every theorem rests strictly on \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\textbf{Ecosystem Interoperability.} \texttt{PenroseLean} depends directly on \texttt{leanprover-community/physlib} (pinned to commit \texttt{3a61c790}) via \lean{minkowskiForm\_eq\_physlib}, and exposes modular abstract interfaces (\lean{HBLSystem}, \lean{EpistemicProvabilitySystem}, \lean{FocusingLaw}, \lean{SpacetimeHypothesesModel}) designed to connect cleanly with \texttt{FormalizedFormalLogic/Foundation} \cite{SaitouNoguchi2026}, \texttt{drdedge/pseudo-riemannian-lean}, \texttt{iphysresearch/singularity-theorems-formalization}, and \texttt{lioristhmus/projective-twistor-einstein-germs-lean}.
+
+\textbf{Scope and Limitations.} To achieve a unified zero-\texttt{sorry} cross-pillar library on current \texttt{mathlib4}/\texttt{Physlib}, several geometric and differential-equation structures are formulated at the algebraic/pointwise, 1D-analytic, or abstract-interface level rather than over full smooth Lorentzian manifold atlases (for instance, algebraic Weyl/Riemann tensors over $\mathbb{R}^4$, pointwise NCC/SEC/Generic witnesses, and discrete-time Schurger trajectories). Extending these interfaces to global smooth Lorentzian manifolds and sheaf-cohomological Penrose transforms is natural future work as Lorentzian differential geometry matures in \texttt{mathlib4} and \texttt{Physlib}.
+
+\textbf{Conclusion.} \texttt{PenroseLean} demonstrates that interactive theorem proving in Lean~4 can move beyond isolated textbook exercises to audit an interconnected research programme end-to-end---sharpening active physical claims, exposing finite-dimensional and causal obstructions, and proving cross-pillar unification theorems with full kernel-level certainty. Table~\ref{tab:insights} summarizes all six mathematical-physics refinements alongside their exact Lean~4 theorem anchors.
+
+\begin{table*}[t]
+\centering
+\caption{Summary of the six sharp mathematical-physics insights and literature refinements surfaced during \texttt{PenroseLean} formalization, with exact kernel-verified Lean~4 anchors.}
+\label{tab:insights}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}p{2.9cm}p{6.8cm}p{6.3cm}@{}}
+\toprule
+\textbf{Insight} & \textbf{Physical / Mathematical Refinement} & \textbf{Primary Lean~4 Theorem Anchors} \\
+\midrule
+1. 3-Tier dS Dirac CCC Obstruction & Sharpens Meissner--Penrose (\texttt{arXiv:2503.24263}): $w=-1$ forces $\hat{m}=\Omega^{-1}m$; Big Bang vanishes while dS $\scri^+$ separates into 3 exact decay tiers ($\hat{m}\to 0 \iff m = o(e^{-Ht})$). & \lean{upsilon\_weight\_characterization}, \lean{threshold1\_log\_decay\_phase\_diverges}, \lean{threshold2\_superlog\_decay\_phase\_converges}, \lean{threshold3\_strict\_vanishing\_iff\_faster\_than\_omega} \\
+2. Two-Realities PLC Boundary & Single-ray past-light-cone ontology holds on 2-party EPR singlets (purity~1, no-signaling) but fails strictly on GHZ-3 (purity $1/2$) and Hardy-2/Myrvold, forcing joint-flash states. & \lean{epr\_past\_light\_cone\_retrocausal\_consistency}, \lean{ghz\_cond\_no\_single\_qubit\_pure\_ray}, \lean{myrvold\_lorentz\_invariant\_single\_wing\_nogo}, \lean{joint\_flash\_hardy\_consistent} \\
+3. Kleinecke--Shirokov vs.\ Weyl Heating & No nonzero Hermitian $G\in M_n(\mathbb{C})$ solves $[P,L]=-i\hbar G$, $[G,L]=0$ ($\mathrm{Tr}(G^2)=0$); separates infinite-dim Weyl kinetic witness from finite-dim passive \& 3-site ring heating. & \lean{finite\_dim\_canonical\_obstruction}, \lean{weyl\_algebra\_nonvacuous\_witness}, \lean{passive\_state\_heating\_pos}, \lean{ring3\_spatial\_collapse\_heating\_strict\_pos} \\
+4. $\Lambda$-Triality Unification & Across both Lorentzian signatures, $\Lambda>0$ is the unique regime with spacelike $\scri^+$ and rank-4 symplectic $I_{\alpha\beta}(\Lambda)$ (center $\mathbb{C}$), separating Penrose 1965 from HP 1970. & \lean{lambda\_triality\_unification}, \lean{lambda\_gt\_zero\_unique\_ccc\_palatial\_regime}, \lean{isPoissonCasimir\_ne\_zero\_iff}, \lean{penrose1965\_HP1970\_strictly\_independent} \\
+5. $t^3$ Sign-Locking \& Factor-of-2 DP & Flipping $g\mapsto -g$ in Penrose (2014) flips $-mgxt$ while locking $-\frac{1}{6}mg^2 t^3 < 0$; reconciles Penrose $\frac{1}{4\pi G}$ and Diósi $\frac{1}{8\pi G}$ by an exact factor of 2 across 4 forms. & \lean{lab\_schrodinger\_iff\_free\_fall}, \lean{eqPrinciplePhase\_neg\_g}, \lean{deltaPhase\_not\_separable\_stationary}, \lean{E\_G\_fourier\_penrose\_eq\_two\_mul\_diosi}, \lean{tauDP\_planck\_eq\_planckTime} \\
+6. Gödel--Lindström vs.\ Carlson S5 & Strict 4-tier soundness chain isolates Lindström \emph{de re} impossibility from Carlson S5 \emph{de dicto} consistency; paired with Frauchiger--Renner macroscopic DP-OR escape. & \lean{soundness\_hierarchy\_chain}, \lean{penrose\_lindstrom\_no\_de\_re\_index}, \lean{carlson\_existential\_escape\_consistent}, \lean{dp\_or\_macroscopic\_escape}, \lean{penrose\_programme\_unified\_summary} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}

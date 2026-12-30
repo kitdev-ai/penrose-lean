@@ -1,0 +1,19 @@
+name = "PenroseLean"
+version = "0.1.0"
+keywords = ["math", "physics"]
+defaultTargets = ["PenroseLean"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "Physlib"
+git = "https://github.com/leanprover-community/physlib"
+rev = "3a61c790632fbb863b1a9a0f42cb9ff83a46af4f"
+
+[[lean_lib]]
+name = "PenroseLean"
