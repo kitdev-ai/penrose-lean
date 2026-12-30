@@ -14,8 +14,8 @@ This module formalizes:
    achronal boundary `∂I⁺(S)` of a closed trapped surface under complete null generators and
    Raychaudhuri focusing, and `φ : B → Σ` is a continuous open map (flow projection along a
    global timelike vector field + invariance of domain), then `False`.
-2. **Theorem B (Machine-Checked Strict Logical Independence of Penrose 1965 and
-   Hawking–Penrose 1970 — Verifying Penrose's `[24:11]` Interview Claim):**
+2. **Theorem B (Algebraic Curvature-Condition & Abstract Hypothesis-Bundle Independence of
+   Penrose 1965 and Hawking–Penrose 1970):**
    Using the `(-, +, +, +)` Minkowski metric `η` on `Fin 4 → ℝ`, we define the exact
    algebraic curvature conditions:
    - Null Convergence Condition (`SatisfiesNCC`): `∀ k, IsNull k → Ric(k, k) ≥ 0`;
@@ -386,7 +386,7 @@ lemma not_compactSpace_real : ¬ CompactSpace ℝ := by
   have hle : b + 1 ≤ b := hb (Set.mem_univ (b + 1))
   linarith
 
-/-- **Theorem B.1 (Non-Subsumption via `Λ > 0` Energy Condition Gap — Penrose `[24:11]`):**
+/-- **Theorem B.1 (Non-Subsumption via `Λ > 0` Energy Condition Gap):**
 There exists a spacetime model (with `Σ = ℝ` non-compact and `Λ = 1 > 0` de Sitter curvature)
 satisfying all Penrose (1965) hypotheses while strictly violating Hawking–Penrose (1970)
 because the Strong Energy Condition fails. -/

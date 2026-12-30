@@ -189,7 +189,7 @@ def make_fig1():
          r"$\det I = (\Lambda/6)^2 > 0$  (invertible)" + "\n"
          r"Non-degenerate symplectic on $\mathbb{T}$" + "\n"
          r"Poisson center collapsed: $Z = \mathbb{C}$" + "\n"
-         r"$\mathcal{O}(2)$ closed; contact $\iota\wedge d\iota\neq 0$"),
+         r"$I_{\alpha\gamma}I^{\gamma\beta}=(\Lambda/6)\delta_\alpha^\beta$; $\mathcal{O}(2)$ closed"),
     ]
     for cx, fc, ec, lw, hcol, head, body in r2_cells:
         draw_box(ax, cx, ry2, col_w, rh2, fc=fc, ec=ec, lw=lw)
@@ -208,17 +208,17 @@ def make_fig1():
          "Hawking–Penrose (1970) SEC\n"
          "satisfied on AdS vacuum"),
         (col_x[1], "white", BORDER_GRAY, 1.0, AMBER,
-         "pp-Wave: 1965 holds, 1970 fails",
+         r"pp-Wave: NCC & SEC, $\neg$Generic",
          "Minkowski satisfies NCC & SEC.\n"
          r"Petrov type N pp-wave ($\mathrm{Ric}=0$," + "\n"
          r"$\mathrm{Riem}\neq 0$) satisfies NCC & SEC" + "\n"
          "but violates 1970 Generic Cond."),
         (col_x[2], LIGHT_TEAL, TEAL, 1.4, CRIMSON,
-         "dS Vacuum: 1965 holds, 1970 fails",
+         "dS Vacuum: NCC holds, SEC fails",
          r"deSitterRiem $\Lambda$ satisfies NCC" + "\n"
          r"($R_{ab}k^a k^b = 0 \geq 0$) while" + "\n"
          r"strictly violating SEC ($\Lambda > 0$):" + "\n"
-         "Separates Penrose 1965 from 1970"),
+         "Separates 1965 vs. 1970 curvature"),
     ]
     for cx, fc, ec, lw, hcol, head, body in r3_cells:
         draw_box(ax, cx, ry3, col_w, rh3, fc=fc, ec=ec, lw=lw)
@@ -286,7 +286,7 @@ def make_fig2():
 
     ax2.plot(x, phi_const, color=CRIMSON, lw=2.2, label=r"Constant $m$: $\frac{m}{H}\ln(\eta_0/\varepsilon)\to\infty$")
     ax2.plot(x, phi_log, color=AMBER, lw=2.1, ls="--", label=r"Tier 1: $\frac{c}{H}\ln\!\frac{\ln(1/\varepsilon)}{\ln(1/\eta_0)}\to\infty$")
-    ax2.plot(x, phi_superlog, color=TEAL, lw=2.3, ls="-.", label=r"Tier 2: finite limit $\frac{c}{H\delta}(\ln\frac{1}{\eta_0})^{-\delta}$")
+    ax2.plot(x, phi_superlog, color=TEAL, lw=2.3, ls="-.", label=r"Tier 2: finite $\frac{c}{H\delta}(\ln\frac{1}{\eta_0})^{-\delta}$")
     ax2.plot(x, phi_fast, color=NAVY, lw=2.3, label=r"Tier 3: finite phase & $\hat{m}\to 0$")
     ax2.axhline(phi_superlog_asym, color=TEAL, lw=1.0, ls=":", alpha=0.85)
 
@@ -312,7 +312,7 @@ def make_fig2():
     ax2.set_ylabel(r"Accumulated conformal phase  $\Delta\Phi(\varepsilon) = \int_{-\eta_0}^{-\varepsilon}\!\hat{m}\,d\eta$", fontsize=9.2)
     ax2.set_title(r"(b) Accumulated Phase $\Delta\Phi(\varepsilon)$ as $\varepsilon \to 0^+$", fontsize=10.2, fontweight="bold", color=NAVY, pad=8)
     ax2.grid(True, which="major", ls=":", lw=0.6, color="#CBD5E1")
-    ax2.legend(loc="upper left", fontsize=7.2, frameon=True, facecolor="white", edgecolor=BORDER_GRAY)
+    ax2.legend(loc="upper left", fontsize=7.2, labelspacing=0.55, frameon=True, facecolor="white", edgecolor=BORDER_GRAY)
 
     fig.suptitle(
         r"Three-Tier de Sitter Dirac Conformal Mass & Phase Obstruction  (DiracZigZagScaling.lean, $H=1$, $\eta_0=e^{-2}$)",
@@ -408,7 +408,7 @@ def make_fig3():
     # Upgrade banner at bottom (2 clean lines, fits comfortably inside box)
     draw_box(ax1, 0.065, 0.064, 0.870, 0.086, fc=NAVY, ec=NAVY, lw=0.8, radius=0.010)
     ax1.text(0.50, 0.107,
-             "Required Upgrade: Joint Multi-Flash / Two-Time Ontology\n(joint_flash_hardy_consistent)",
+             "Required Upgrade: Multi-Flash / Two-Time Ontology\n(algebraic Hardy consistency: joint_flash_hardy_consistent)",
              ha="center", va="center", fontsize=7.2, fontweight="bold", linespacing=1.30, color="white")
 
     # ================= PANEL B: CCC-OR Thermodynamic Trilemma =================
@@ -445,7 +445,7 @@ def make_fig3():
              ha="center", va="center", fontsize=8.3, fontweight="bold", color=AMBER, zorder=6)
     ax2.text(0.50, 0.748,
              r"Hermitian Lindblad: $d\langle H\rangle/dt > 0$ on passive/Gibbs states" + "\n"
-             "Weyl canonical witness vs. Kleinecke–Shirokov finite-dim obstruction\n"
+             "Weyl canonical witness vs. finite-dim trace obstruction\n"
              r"+ 3-site cyclic kinetic ring $\Rightarrow$ obstructs cold vacuum at $\mathcal{I}^+$",
              ha="center", va="center", fontsize=7.0, linespacing=1.30, color="#1E293B", zorder=6)
 
@@ -468,7 +468,7 @@ def make_fig3():
              r"Constant $m>0$: $\hat{m},\Delta\Phi\to+\infty$;" + "\n"
              r"log decay still diverges;" + "\n"
              r"$\hat{m}\to 0 \Leftrightarrow m(\eta)=o(e^{-Ht})$" + "\n"
-             "sharpens arXiv:2503.24263",
+             "3 thresholds (arXiv:2503.24263)",
              ha="center", va="center", fontsize=7.0, linespacing=1.30, color="#1E293B", zorder=6)
 
     plt.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.01)

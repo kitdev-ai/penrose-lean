@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "PenroseLean: A Machine-Checked Formalization and Cross-Pillar Synthesis of Roger Penrose's Mathematical Physics Programme in Lean 4"
+message: "If you use PenroseLean or the companion paper in academic work, please cite it using the metadata below."
+type: software
+version: "0.1.0"
+date-released: "2026-12-30"
+license: Apache-2.0
+repository-code: "https://github.com/kitdev-ai/penrose-lean"
+url: "https://github.com/kitdev-ai/penrose-lean"
+authors:
+  - name: "Mohit (kitdev-ai)"
+keywords:
+  - lean4
+  - formal-verification
+  - mathematical-physics
+  - conformal-cyclic-cosmology
+  - twistor-theory
+  - general-relativity
+  - quantum-foundations
+  - godel-incompleteness

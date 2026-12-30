@@ -7,7 +7,7 @@ import Mathlib.Tactic
 # Schurger (2012) Leaky Stochastic Accumulator & Back-Averaging Ramp Theorem
 
 This module formalizes the discrete-time **Schurger–Sitt–Dehaene (2012)** leaky stochastic
-accumulator model of Libet's Readiness Potential (`[01:28:42]` of the Penrose interview):
+accumulator model of Libet's Readiness Potential (discussed by Penrose in his Nov 3, 2025 TOE interview):
 $$X_0 = 0, \qquad X_{t+1} = (1 - \lambda) X_t + I + \sigma \varepsilon_t,
 \qquad \varepsilon_t \in \{-1, +1\} \text{ i.i.d. symmetric.}$$
 
